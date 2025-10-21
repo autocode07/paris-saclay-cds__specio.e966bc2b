@@ -453,44 +453,20 @@ class FormatManager(object):
             ss.append(s)
         return '\n'.join(ss)
 
-    def __getitem__(self, name):
-        # Check
-        if not isinstance(name, string_types):
-            raise ValueError('Looking up a format should be done by name '
-                             'or by extension.')
-        if not name:
-            raise ValueError('No format matches the empty string.')
-
-        # Test if name is existing file
-        if os.path.isfile(name):
-            from . import Request
-            format = self.search_read_format(Request(name, '?'))
-            if format is not None:
-                return format
-
-        if '.' in name:
-            # Look for extension
-            e1, e2 = os.path.splitext(name.lower())
-            name = e2 or e1
-            # Search for format that supports this extension
-            for format in self:
-                if name in format.extensions:
-                    return format
-        else:
-            # Look for name
-            name = name.upper()
-            for format in self:
-                if name == format.name:
-                    return format
-            for format in self:
-                if name == format.name.rsplit('-', 1)[0]:
-                    return format
-            else:
-                # Maybe the user meant to specify an extension
-                return self['.' + name.lower()]
-
-        # Nothing found ...
-        raise IndexError('No format known by name %s.' % name)
+    def __getitem__(self, index):
+        """Get spectrum data at the given index.
+    
+        Parameters
+        ----------
+        index : int
+            The index of the spectrum to retrieve.
+        
+        Returns
+        -------
+        spectrum : Spectrum
+            A ``Spectrum`` instance containing the data and metadata.
+        """
+        return self.get_data(index)
 
     def _sorter(val, name):
         return - ((val.name == name) + (val.name.endswith(name)))

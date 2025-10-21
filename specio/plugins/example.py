@@ -31,71 +31,35 @@ class DummyFormat(Format):
     """
 
     def _can_read(self, request):
-        # This method is called when the format manager is searching
-        # for a format to read a certain image. Return True if this format
-        # can do it.
-        #
-        # The format manager is aware of the extensions
-        # that each format can handle. It will first ask all formats
-        # that *seem* to be able to read it whether they can. If none
-        # can, it will ask the remaining formats if they can: the
-        # extension might be missing, and this allows formats to provide
-        # functionality for certain extensions, while giving preference
-        # to other plugins.
-        #
-        # If a format says it can, it should live up to it. The format
-        # would ideally check the request.firstbytes and look for a
-        # header of some kind.
-        #
-        # The request object has:
-        # request.filename: a representation of the source (only for reporting)
-        # request.firstbytes: the first 256 bytes of the file.
-
-        if request.filename.lower().endswith(self.extensions):
-            return True
+        """Always return False since this is a dummy format that does nothing."""
         return False
-    # -- reader
+
 
     class Reader(Format.Reader):
 
         def _open(self, some_option=False, length=1):
-            # Specify kwargs here. Optionally, the user-specified kwargs
-            # can also be accessed via the request.kwargs object.
-            #
-            # The request object provides two ways to get access to the
-            # data. Use just one:
-            #  - Use request.get_file() for a file object (preferred)
-            #  - Use request.get_local_filename() for a file on the system
-            self._fp = self.request.get_file()
-            self._length = length  # passed as an arg in this case for testing
-            self._data = None
+            """Initialize the dummy reader with specified length."""
+            self._length = length
+            self._some_option = some_option
 
         def _close(self):
-            # Close the reader.
-            # Note that the request object will close self._fp
+            """Close the dummy reader (nothing to clean up)."""
             pass
 
         def _get_length(self):
-            # Return the number of images. Can be np.inf
-            return self._length
+            """Return the number of spectra in the dummy file."""
+            return getattr(self, '_length', 1)
 
         def _get_data(self, index=None):
-            # Return the data and meta data for the given index
-            if index is not None and index >= self._length:
-                raise IndexError('Image index %i > %i' % (index, self._length))
-            # Read all bytes
-            if self._data is None:
-                self._data = self._fp.read()
-            # Put in a numpy array
-            spec = np.frombuffer(self._data, 'uint8')
-            spec = spec[np.newaxis, :]
-            # Return array and dummy meta data
-            return Spectrum(spec, np.squeeze(spec), {})
+            """Return dummy spectrum data."""
+            # Create a simple dummy spectrum with some fake data
+            wavelength = np.linspace(400, 700, 100)  # 100 points from 400-700 nm
+            intensity = np.random.random(100)  # Random intensity values
+            return Spectrum(intensity, wavelength)
 
         def _get_meta_data(self, index):
-            # Get the meta data for the given index. If index is None, it
-            # should return the global meta data.
-            return {}  # This format does not support meta data
+            """Return dummy metadata."""
+            return {'dummy': True, 'index': index}
 
 
 # Register. You register an *instance* of a Format class. Here specify:

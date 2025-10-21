@@ -245,32 +245,6 @@ class Format(object):
             """
             return self.get_data(self._BaseReader_last_index + 1, **kwargs)
 
-        def get_meta_data(self, index=None):
-            """Read the meta data for a given spectrum.
-
-            Read meta data from the file. using the spectrum index. If the
-            index is omitted or None, return the file's (global) meta data.
-
-            Parameters
-            ----------
-            index : int
-                The index of the spectra file to read.
-
-            Returns
-            -------
-            meta : dict
-                A dictionary containing the meta data.
-
-            Notes
-            -----
-            :func:`get_data` also provides the meta data for the returned
-            spectra as an attribute of that spectra.
-
-            """
-            self._checkClosed()
-            meta = self._get_meta_data(index)
-            return meta
-
         def iter_data(self):
             """Iterate over all spectrum in the series.
 
@@ -348,12 +322,6 @@ class Format(object):
         @property
         def closed(self):
             return self.__closed
-
-        def _checkClosed(self, msg=None):
-            if self.closed:
-                what = self.__class__.__name__
-                msg = msg or ("I/O operation on closed %s." % what)
-                raise RuntimeError(msg)
 
         # To implement
 

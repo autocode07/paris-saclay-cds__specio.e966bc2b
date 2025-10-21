@@ -482,12 +482,6 @@ class FormatManager(object):
             for format in self:
                 if name == format.name:
                     return format
-            for format in self:
-                if name == format.name.rsplit('-', 1)[0]:
-                    return format
-            else:
-                # Maybe the user meant to specify an extension
-                return self['.' + name.lower()]
 
         # Nothing found ...
         raise IndexError('No format known by name %s.' % name)
